@@ -1,0 +1,546 @@
+---
+import Layout from "../layouts/Layout.astro";
+// Copy button script injected at bottom
+const today = new Date().toLocaleDateString("en-US", {
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<Layout>
+  <div class="min-h-screen bg-[#f5f0e8] text-black">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <!-- Masthead -->
+      <header class="border-b-4 border-black pb-3 mb-6">
+        <div
+          class="flex items-center justify-between text-xs lora border-b border-black pb-1 mb-3"
+        >
+          <span class="italic">Special Edition</span>
+          <span>{today}</span>
+          <span class="italic">Free & Open Source</span>
+        </div>
+        <div class="text-center py-2">
+          <h1 class="fraktur text-6xl md:text-8xl leading-none tracking-tight">
+            The Daily Paper
+          </h1>
+          <div
+            class="flex items-center justify-center gap-4 mt-2 text-xs lora uppercase tracking-widest"
+          >
+            <span>Self-Hostable</span><span>✦</span>
+            <span>Open Source</span><span>✦</span>
+            <span>No Algorithms. No Ads. No Bullshit.</span>
+          </div>
+        </div>
+        <div class="mt-3 border-t-2 border-b border-black py-0.5">
+          <div
+            class="flex justify-center gap-8 text-xs lora uppercase tracking-widest"
+          >
+            <a href="#install" class="hover:underline">Install</a><span>·</span>
+            <a href="#features" class="hover:underline">Features</a><span
+              >·</span
+            >
+            <a href="#sources" class="hover:underline">Sources</a><span>·</span>
+            <a href="#stack" class="hover:underline">Tech Stack</a><span>·</span
+            >
+            <a
+              href="https://github.com/kevin-wynn/daily-paper"
+              target="_blank"
+              class="hover:underline">GitHub ↗</a
+            >
+          </div>
+        </div>
+      </header>
+
+      <!-- Hero -->
+      <section class="border-b-4 border-black pb-8 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-0">
+          <div class="md:col-span-2 md:border-r border-black md:pr-8">
+            <div
+              class="text-xs font-bold uppercase tracking-widest border-b border-black pb-1 mb-3"
+            >
+              What Is This
+            </div>
+            <h2
+              class="playfair text-4xl md:text-5xl font-black leading-tight mb-4"
+            >
+              Your News. Your Rules. Your Server.
+            </h2>
+            <p class="lora text-lg leading-relaxed mb-4">
+              The Daily Paper is a self-hostable news aggregator that looks and
+              feels like an actual newspaper. Pull it down, run it on your own
+              machine, and get a curated front page every morning built from 30+
+              RSS feeds spanning the full political spectrum — left, right,
+              center, and international.
+            </p>
+            <p class="lora text-base leading-relaxed mb-4">
+              No tracking. No engagement algorithms. No recommended content
+              designed to make you angry. Just the news, laid out like it's
+              1923, with a bias tag on every story so you always know where it's
+              coming from.
+            </p>
+            <p class="lora text-base leading-relaxed">
+              Vote on articles to train your personal feed over time. Browse by
+              category — General, Politics, Tech, International. Watch your
+              stocks in the masthead. Everything runs on a single SQLite file on
+              your own hardware.
+            </p>
+          </div>
+          <div class="md:pl-8 mt-6 md:mt-0">
+            <div
+              class="text-xs font-bold uppercase tracking-widest border-b border-black pb-1 mb-3"
+            >
+              At A Glance
+            </div>
+            <ul class="lora text-sm space-y-3">
+              {
+                [
+                  [
+                    "🐳 One Docker Command",
+                    "Pull the image, mount a volume, done. No cloud accounts, no API keys, no subscriptions.",
+                  ],
+                  [
+                    "📰 Real Newspaper Layout",
+                    "Big headline per section, multi-column body, Old English masthead. Looks like a real paper.",
+                  ],
+                  [
+                    "⚖️ Full Spectrum Coverage",
+                    "30+ sources from Jacobin to Breitbart. Every article tagged with its political lean.",
+                  ],
+                  [
+                    "📈 Stock Ticker",
+                    "Watch your stocks in the masthead. Configure symbols in settings.",
+                  ],
+                  [
+                    "🗳️ Vote to Personalize",
+                    "Upvote or downvote any article. Your feed adapts to your taste over time.",
+                  ],
+                  [
+                    "📅 Daily Archive",
+                    "Every edition is saved. Browse back through any past day's front page.",
+                  ],
+                ].map(([title, desc]) => (
+                  <li class="border-b border-gray-300 pb-3">
+                    <span class="font-black block">{title}</span>
+                    <span class="text-gray-600">{desc}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install -->
+      <section id="install" class="border-b-4 border-black pb-8 mb-8">
+        <div
+          class="text-xs font-bold uppercase tracking-widest border-b border-black pb-1 mb-6"
+        >
+          Installation
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Docker run -->
+          <div>
+            <h3 class="playfair text-2xl font-black mb-2">
+              Docker <span class="text-gray-400 font-normal text-lg italic"
+                >(Recommended)</span
+              >
+            </h3>
+            <p class="lora text-sm text-gray-600 mb-4 leading-relaxed">
+              One command. Persistent data. Automatic restarts.
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <div class="dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <span>terminal</span>
+                <button
+                  class="copy-btn"
+                  data-copy={`docker run -d \\\n  --name daily-paper \\\n  -p 4321:4321 \\\n  -v ./data:/app/data \\\n  ghcr.io/kevin-wynn/daily-paper:latest`}
+                  >copy</button
+                >
+              </div>
+              <pre><span class="token-comment"># Pull and run</span>
+<span class="token-cmd">docker run</span> <span class="token-flag">-d</span> \
+  <span class="token-flag">--name</span> <span class="token-value">daily-paper</span> \
+  <span class="token-flag">-p</span> <span class="token-value">4321:4321</span> \
+  <span class="token-flag">-v</span> <span class="token-value">./data:/app/data</span> \
+  <span class="token-string">ghcr.io/kevin-wynn/daily-paper:latest</span></pre>
+            </div>
+            <p class="lora text-xs text-gray-500 mt-3 italic">
+              Open <strong class="not-italic text-black"
+                >http://localhost:4321</strong
+              > then hit <strong class="not-italic text-black">↻ Refresh</strong
+              > to fetch today's news.
+            </p>
+          </div>
+
+          <!-- Docker Compose -->
+          <div>
+            <h3 class="playfair text-2xl font-black mb-2">Docker Compose</h3>
+            <p class="lora text-sm text-gray-600 mb-4 leading-relaxed">
+              For a permanent setup with easy upgrades.
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <div class="dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <span>docker-compose.yml</span>
+                <button
+                  class="copy-btn"
+                  data-copy={`services:\n  daily-paper:\n    image: ghcr.io/kevin-wynn/daily-paper:latest\n    ports:\n      - "4321:4321"\n    volumes:\n      - ./data:/app/data\n    restart: unless-stopped`}
+                  >copy</button
+                >
+              </div>
+              <pre><span class="token-key">services</span><span class="token-punct">:</span>
+  <span class="token-key">daily-paper</span><span class="token-punct">:</span>
+    <span class="token-key">image</span><span class="token-punct">:</span> <span class="token-string">ghcr.io/kevin-wynn/daily-paper:latest</span>
+    <span class="token-key">ports</span><span class="token-punct">:</span>
+      <span class="token-punct">-</span> <span class="token-string">"4321:4321"</span>
+    <span class="token-key">volumes</span><span class="token-punct">:</span>
+      <span class="token-punct">-</span> <span class="token-value">./data:/app/data</span>
+    <span class="token-key">restart</span><span class="token-punct">:</span> <span class="token-value">unless-stopped</span></pre>
+            </div>
+            <div class="code-block mt-2">
+              <div class="code-block-header">
+                <div class="dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <span>terminal</span>
+                <button class="copy-btn" data-copy="docker compose up -d"
+                  >copy</button
+                >
+              </div>
+              <pre><span class="token-cmd">docker compose</span> up <span class="token-flag">-d</span></pre>
+            </div>
+          </div>
+
+          <!-- Build from source -->
+          <div>
+            <h3 class="playfair text-2xl font-black mb-2">Build From Source</h3>
+            <p class="lora text-sm text-gray-600 mb-4 leading-relaxed">
+              Node.js 22+. SQLite auto-creates on first boot.
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <div class="dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <span>terminal</span>
+                <button
+                  class="copy-btn"
+                  data-copy={`git clone https://github.com/kevin-wynn/daily-paper\ncd daily-paper\nnpm install\nnpm run dev`}
+                  >copy</button
+                >
+              </div>
+              <pre><span class="token-cmd">git clone</span> <span class="token-string">https://github.com/kevin-wynn/daily-paper</span>
+<span class="token-cmd">cd</span> daily-paper
+<span class="token-cmd">npm install</span>
+<span class="token-cmd">npm run dev</span>
+
+<span class="token-comment"># Production build:</span>
+<span class="token-cmd">npm run build</span>
+<span class="token-cmd">node</span> dist/server/entry.mjs</pre>
+            </div>
+          </div>
+
+          <!-- Reverse proxy -->
+          <div>
+            <h3 class="playfair text-2xl font-black mb-2">Reverse Proxy</h3>
+            <p class="lora text-sm text-gray-600 mb-4 leading-relaxed">
+              Serve over HTTPS on your own domain with Caddy or Nginx.
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <div class="dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <span>Caddyfile</span>
+                <button
+                  class="copy-btn"
+                  data-copy={`news.yourdomain.com {\n  reverse_proxy localhost:4321\n}`}
+                  >copy</button
+                >
+              </div>
+              <pre><span class="token-value">news.yourdomain.com</span> <span class="token-punct">{"{"}</span>
+  <span class="token-key">reverse_proxy</span> <span class="token-string">localhost:4321</span>
+<span class="token-punct">{"}"}</span></pre>
+            </div>
+            <div class="code-block mt-2">
+              <div class="code-block-header">
+                <div class="dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <span>nginx.conf</span>
+                <button
+                  class="copy-btn"
+                  data-copy={`location / {\n  proxy_pass http://localhost:4321;\n}`}
+                  >copy</button
+                >
+              </div>
+              <pre><span class="token-key">location</span> / <span class="token-punct">{"{"}</span>
+  <span class="token-key">proxy_pass</span> <span class="token-string">http://localhost:4321</span><span class="token-punct">;</span>
+<span class="token-punct">{"}"}</span></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features" class="border-b-4 border-black pb-8 mb-8">
+        <div
+          class="text-xs font-bold uppercase tracking-widest border-b border-black pb-1 mb-6"
+        >
+          Features
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-0">
+          {
+            [
+              [
+                "Section Pages",
+                "Dedicated front pages for General, Politics, Tech, and International — each with its own big headline story and image.",
+              ],
+              [
+                "Bias Transparency",
+                "Every article tagged Left → Right. Filter by bias to see how different outlets cover the same story.",
+              ],
+              [
+                "Personalization",
+                "Vote up/down on articles. The app tracks source and category preferences and re-ranks your feed. All data stays local.",
+              ],
+              [
+                "Stock Ticker",
+                "Live stock prices in the masthead. Add any symbol in Settings. Powered by Yahoo Finance — no API key needed.",
+              ],
+              [
+                "Daily Archive",
+                "Every edition stored as YYYY-MM-DD. Browse any past day's front page from the archive nav.",
+              ],
+              [
+                "SQLite. That's It.",
+                "No Postgres, no Redis. One file in a mounted volume. Back up with cp. Restore the same way.",
+              ],
+            ].map(([title, desc], i) => (
+              <div
+                class={`pb-6 mb-6 ${i < 3 ? "border-b border-gray-300 md:border-b-0" : ""} ${i % 3 !== 2 ? "md:border-r border-black md:pr-6" : ""} ${i % 3 !== 0 ? "md:pl-6" : ""}`}
+              >
+                <h3 class="playfair text-xl font-black mb-2">{title}</h3>
+                <p class="lora text-sm leading-relaxed text-gray-700">{desc}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Sources -->
+      <section id="sources" class="border-b-4 border-black pb-8 mb-8">
+        <div
+          class="text-xs font-bold uppercase tracking-widest border-b border-black pb-1 mb-6"
+        >
+          News Sources — 30+ RSS Feeds Across The Full Spectrum
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm lora">
+          {
+            [
+              {
+                label: "Left",
+                color: "border-blue-700 text-blue-700",
+                sources: [
+                  "Mother Jones",
+                  "The Nation",
+                  "Democracy Now",
+                  "Jacobin",
+                ],
+              },
+              {
+                label: "Center-Left",
+                color: "border-blue-400 text-blue-500",
+                sources: [
+                  "New York Times",
+                  "The Guardian",
+                  "Washington Post",
+                  "Vox",
+                  "MSNBC",
+                ],
+              },
+              {
+                label: "Center",
+                color: "border-gray-500 text-gray-600",
+                sources: [
+                  "Reuters",
+                  "Associated Press",
+                  "BBC News",
+                  "NPR",
+                  "Axios",
+                  "PBS NewsHour",
+                  "Al Jazeera",
+                  "Deutsche Welle",
+                  "France 24",
+                ],
+              },
+              {
+                label: "Center-Right",
+                color: "border-red-400 text-red-500",
+                sources: [
+                  "Wall Street Journal",
+                  "The Economist",
+                  "The Hill",
+                  "Reason",
+                ],
+              },
+              {
+                label: "Right",
+                color: "border-red-700 text-red-700",
+                sources: [
+                  "Fox News",
+                  "New York Post",
+                  "The Daily Wire",
+                  "Breitbart",
+                  "The Federalist",
+                ],
+              },
+            ].map(({ label, color, sources }) => (
+              <div>
+                <div
+                  class={`font-black text-xs uppercase tracking-widest mb-2 pb-1 border-b-2 ${color}`}
+                >
+                  {label}
+                </div>
+                <ul class="space-y-1 text-gray-700">
+                  {sources.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <p class="lora text-xs text-gray-500 italic mt-4">
+          Plus: Ars Technica, Wired, The Verge, Science Daily. All sources
+          configurable — enable/disable any feed from the database.
+        </p>
+      </section>
+
+      <!-- Tech Stack -->
+      <section id="stack" class="border-b-4 border-black pb-8 mb-8">
+        <div
+          class="text-xs font-bold uppercase tracking-widest border-b border-black pb-1 mb-6"
+        >
+          Built With
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 lora text-sm">
+          {
+            [
+              [
+                "Astro 5",
+                "SSR framework. Fast, minimal, no client JS by default.",
+              ],
+              [
+                "React",
+                "Interactive components — feed, voting, archive nav, settings.",
+              ],
+              [
+                "Tailwind CSS",
+                "Utility-first styling. The newspaper look is all CSS.",
+              ],
+              [
+                "Drizzle ORM",
+                "Type-safe SQLite queries. Schema lives in TypeScript.",
+              ],
+              [
+                "better-sqlite3",
+                "Fast, synchronous SQLite. No async overhead.",
+              ],
+              [
+                "rss-parser",
+                "Parses 30+ RSS feeds. Handles media:content, enclosures.",
+              ],
+              ["Open-Meteo", "Free weather API. No key required."],
+              [
+                "Docker",
+                "One image, one volume, one port. Self-host anywhere.",
+              ],
+            ].map(([name, desc]) => (
+              <div class="border-b border-gray-300 pb-4">
+                <span class="font-black block">{name}</span>
+                <span class="text-gray-600 text-xs">{desc}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="text-center py-12">
+        <h2 class="playfair text-4xl font-black mb-4">
+          Ready to read the news on your own terms?
+        </h2>
+        <p class="lora text-gray-600 mb-8 max-w-xl mx-auto leading-relaxed">
+          Pull the Docker image, mount a volume, open your browser. No accounts,
+          no API keys, no subscriptions.
+        </p>
+        <div
+          class="flex flex-col sm:flex-row items-center justify-center gap-4"
+        >
+          <a
+            href="https://github.com/kevin-wynn/daily-paper"
+            target="_blank"
+            class="border-2 border-black bg-black text-white px-8 py-3 font-bold uppercase tracking-widest text-sm hover:bg-white hover:text-black transition-colors"
+          >
+            View on GitHub ↗
+          </a>
+          <a
+            href="#install"
+            class="border-2 border-black px-8 py-3 font-bold uppercase tracking-widest text-sm hover:bg-black hover:text-white transition-colors"
+          >
+            Installation Guide
+          </a>
+        </div>
+      </section>
+
+      <footer class="border-t-2 border-black pt-4 pb-8 text-center">
+        <p class="text-xs lora text-gray-500 italic">
+          The Daily Paper — Open source, self-hostable, no bullshit news
+          aggregator. MIT License.
+        </p>
+      </footer>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = btn.dataset.copy ?? "";
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "copy";
+          btn.classList.remove("copied");
+        }, 2000);
+      } catch {
+        btn.textContent = "error";
+        setTimeout(() => {
+          btn.textContent = "copy";
+        }, 2000);
+      }
+    });
+  });
+</script>

@@ -1,0 +1,38 @@
+---
+import SettingsPage from "../components/SettingsPage";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="News Room — The Daily Paper">
+  <div class="min-h-screen bg-[#f5f0e8] text-black">
+    <div class="max-w-5xl mx-auto px-4 py-4">
+      <!-- Mini masthead -->
+      <header class="border-b-4 border-black pb-3 mb-8">
+        <div
+          class="flex items-center justify-between text-xs font-serif border-b border-black pb-1 mb-3"
+        >
+          <a href="/" class="hover:underline italic">← Back to the Paper</a>
+          <span class="italic">The News Room</span>
+          <a href="/about" class="hover:underline italic">About</a>
+        </div>
+        <div class="text-center py-2">
+          <a href="/" class="block">
+            <h1
+              class="text-4xl md:text-5xl leading-none tracking-tight hover:opacity-80 transition-opacity"
+              style="font-family: 'UnifrakturMaguntia', serif;"
+            >
+              The Daily Paper
+            </h1>
+          </a>
+          <p
+            class="text-xs font-serif uppercase tracking-widest mt-1 text-gray-500"
+          >
+            News Room & Taste Profile
+          </p>
+        </div>
+      </header>
+
+      <SettingsPage client:load />
+    </div>
+  </div>
+</Layout>

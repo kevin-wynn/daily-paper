@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Masthead from '../components/Masthead';
+import CategoryFeed from '../components/CategoryFeed';
+import ArchiveNav from '../components/ArchiveNav';
+
+const edition = Astro.url.searchParams.get("edition") ?? new Date().toISOString().slice(0, 10);
+---
+<Layout title="International — The Daily Paper">
+  <div class="min-h-screen bg-[#f5f0e8] text-black">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <Masthead edition={edition} client:load />
+      <div class="mt-6">
+        <div class="text-xs font-bold uppercase tracking-widest border-b-2 border-black pb-1 mb-6">International</div>
+        <CategoryFeed category="international" label="International" edition={edition} client:load />
+      </div>
+      <ArchiveNav client:load />
+    </div>
+  </div>
+</Layout>

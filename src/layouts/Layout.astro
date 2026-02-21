@@ -1,0 +1,295 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "The Daily Paper" } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <style is:global>
+      /* ============================================================
+         NEWSPAPER ARTICLE TYPOGRAPHY
+         Based on proven typographic research:
+         - Robert Bringhurst "Elements of Typographic Style"
+         - 45-75 characters per line (ideal: 66ch)
+         - 1.5x font size for line height with serif body
+         - Justified text with hyphenation for newspaper density
+         - Lora for body (designed specifically for screen reading)
+         - Playfair Display for subheads (high-contrast editorial feel)
+         ============================================================ */
+
+      .article-body {
+        font-family: "Lora", Georgia, "Times New Roman", serif;
+        font-size: 1.125rem; /* 18px — optimal screen reading size */
+        line-height: 1.75; /* ~31.5px — generous for comfortable scanning */
+        color: #1a1a1a;
+        text-align: justify;
+        hyphens: auto;
+        -webkit-hyphens: auto;
+        word-break: break-word;
+        max-width: 66ch; /* Bringhurst's ideal measure */
+        margin: 0 auto;
+        letter-spacing: 0.005em; /* Slight tracking for screen legibility */
+        font-variant-ligatures: common-ligatures;
+        font-feature-settings:
+          "kern" 1,
+          "liga" 1;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Drop cap — classic newspaper opening */
+      .article-body > p:first-of-type::first-letter {
+        float: left;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 5.5em;
+        line-height: 0.82;
+        margin: 0 0.08em 0 -0.02em;
+        padding-top: 0.04em;
+        font-weight: 900;
+        color: #000;
+      }
+      .article-body > p:first-of-type {
+        font-size: 1.2rem; /* Slightly larger lede paragraph */
+        line-height: 1.7;
+      }
+
+      .article-body p {
+        margin: 0 0 1.25em 0;
+        orphans: 3;
+        widows: 3;
+      }
+
+      /* Subheads use Playfair Display for editorial contrast */
+      .article-body h1,
+      .article-body h2,
+      .article-body h3,
+      .article-body h4 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 800;
+        line-height: 1.15;
+        text-align: left;
+        margin: 2.5em 0 0.8em;
+        letter-spacing: -0.02em;
+        color: #000;
+      }
+      .article-body h2 {
+        font-size: 1.6rem;
+        padding-bottom: 0.4em;
+        border-bottom: 3px double #000;
+      }
+      .article-body h3 {
+        font-size: 1.3rem;
+        font-style: italic;
+      }
+      .article-body h4 {
+        font-size: 1.05rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+      }
+
+      /* Images — full width with elegant framing */
+      .article-body img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 2em auto;
+        border: 1px solid #c8c3b8;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      /* Injected inline images — bleed slightly beyond text column */
+      .article-body .article-inline-img {
+        margin: 2.5em -2rem;
+        text-align: center;
+      }
+      .article-body .article-inline-img img {
+        max-height: 440px;
+        width: 100%;
+        object-fit: cover;
+        border: 1px solid #c8c3b8;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        margin: 0 auto;
+      }
+
+      .article-body figure {
+        margin: 2em -1rem;
+        text-align: center;
+      }
+      .article-body figcaption {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        font-size: 0.75rem;
+        color: #777;
+        font-style: normal;
+        text-align: left;
+        margin-top: 0.6em;
+        padding: 0 1rem;
+        line-height: 1.5;
+        letter-spacing: 0.01em;
+      }
+
+      /* Pull quote — dramatic editorial styling */
+      .article-body blockquote {
+        position: relative;
+        border: none;
+        margin: 2.5em 0;
+        padding: 1.5em 2em;
+        font-family: "Playfair Display", Georgia, serif;
+        font-style: italic;
+        font-size: 1.35rem;
+        line-height: 1.45;
+        color: #111;
+        text-align: center;
+        background: none;
+      }
+      .article-body blockquote::before {
+        content: "";
+        display: block;
+        width: 60px;
+        height: 3px;
+        background: #000;
+        margin: 0 auto 1em;
+      }
+      .article-body blockquote::after {
+        content: "";
+        display: block;
+        width: 60px;
+        height: 3px;
+        background: #000;
+        margin: 1em auto 0;
+      }
+      .article-body blockquote p {
+        margin: 0;
+        font-size: inherit;
+      }
+
+      .article-body ul,
+      .article-body ol {
+        margin: 1.5em 0 1.5em 0;
+        padding-left: 0;
+        text-align: left;
+        list-style: none;
+      }
+      .article-body li {
+        margin-bottom: 1.2em;
+        line-height: 1.7;
+        padding-left: 1.5em;
+        position: relative;
+        text-align: justify;
+      }
+      .article-body li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.6em;
+        width: 6px;
+        height: 6px;
+        background: #000;
+        border-radius: 50%;
+      }
+      .article-body ol {
+        counter-reset: article-ol;
+      }
+      .article-body ol li {
+        counter-increment: article-ol;
+      }
+      .article-body ol li::before {
+        content: counter(article-ol) ".";
+        background: none;
+        width: auto;
+        height: auto;
+        font-weight: 700;
+        font-size: 0.9em;
+        top: 0;
+        border-radius: 0;
+      }
+
+      .article-body a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: #bbb;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+        transition: text-decoration-color 0.15s;
+      }
+      .article-body a:hover {
+        text-decoration-color: #000;
+      }
+
+      .article-body strong,
+      .article-body b {
+        font-weight: 700;
+      }
+      .article-body em,
+      .article-body i {
+        font-style: italic;
+      }
+
+      /* Section break — ornamental rule */
+      .article-body hr {
+        border: none;
+        margin: 2.5em auto;
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(to right, transparent, #999, transparent);
+      }
+
+      /* Hide ad/promo junk Readability sometimes leaves */
+      .article-body [class*="ad-"],
+      .article-body [class*="promo"],
+      .article-body [class*="newsletter"],
+      .article-body [class*="subscribe"],
+      .article-body [class*="social"],
+      .article-body [class*="share"],
+      .article-body [class*="related"],
+      .article-body [class*="recommended"],
+      .article-body [id*="ad-"],
+      .article-body [id*="promo"] {
+        display: none !important;
+      }
+
+      /* Mobile: left-align, no hyphens, tighter spacing */
+      @media (max-width: 640px) {
+        .article-body {
+          font-size: 1.05rem;
+          line-height: 1.7;
+          text-align: left;
+          hyphens: none;
+        }
+        .article-body > p:first-of-type::first-letter {
+          font-size: 4em;
+        }
+        .article-body .article-inline-img,
+        .article-body figure {
+          margin-left: 0;
+          margin-right: 0;
+        }
+        .article-body blockquote {
+          font-size: 1.15rem;
+          padding: 1em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

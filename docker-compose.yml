@@ -1,0 +1,11 @@
+services:
+  daily-paper:
+    build: .
+    ports:
+      - "4321:4321"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - DB_DIR=/app/data
+    restart: unless-stopped

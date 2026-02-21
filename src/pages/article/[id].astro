@@ -1,0 +1,420 @@
+---
+import Masthead from "../../components/Masthead";
+import Layout from "../../layouts/Layout.astro";
+
+interface ArticleData {
+  id: string;
+  title: string;
+  description: string | null;
+  content: string | null;
+  contentHtml: string | null;
+  imagesJson: string | null;
+  url: string;
+  imageUrl: string | null;
+  author: string | null;
+  publishedAt: string;
+  edition: string;
+  category: string | null;
+  sourceName: string | null;
+  sourceBias: string | null;
+  sourceUrl: string | null;
+}
+
+const { id } = Astro.params;
+const edition = new Date().toISOString().slice(0, 10);
+
+let articleOrNull: ArticleData | null = null;
+try {
+  const base = Astro.url.origin;
+  const res = await fetch(`${base}/api/article/${id}`);
+  const data = (await res.json()) as {
+    ok: boolean;
+    article: ArticleData | null;
+  };
+  if (data.ok && data.article) articleOrNull = data.article;
+} catch {}
+
+if (!articleOrNull) return Astro.redirect("/");
+
+const article: ArticleData = articleOrNull;
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+const hasFullContent = !!(
+  article.contentHtml && article.contentHtml.length > 200
+);
+
+// Parse body images — deduplicate against hero image, take up to 4
+let bodyImages: string[] = [];
+try {
+  const parsed = JSON.parse(article.imagesJson ?? "[]");
+  if (Array.isArray(parsed)) {
+    bodyImages = parsed
+      .filter((u: string) => typeof u === "string" && u !== article.imageUrl)
+      .slice(0, 4);
+  }
+} catch {}
+
+// Inject body images into contentHtml at paragraph boundaries
+function injectImages(html: string, images: string[]): string {
+  if (images.length === 0) return html;
+  // Split on </p> boundaries and insert images every ~3 paragraphs
+  const parts = html.split("</p>");
+  const result: string[] = [];
+  let imgIdx = 0;
+  for (let i = 0; i < parts.length; i++) {
+    result.push(parts[i] + "</p>");
+    if ((i + 1) % 3 === 0 && imgIdx < images.length) {
+      result.push(
+        `<figure class="article-inline-img"><img src="${images[imgIdx]}" alt="" loading="lazy" /></figure>`,
+      );
+      imgIdx++;
+    }
+  }
+  return result.join("");
+}
+
+// Clean junk from Readability-extracted HTML
+function cleanContentHtml(html: string): string {
+  let cleaned = html;
+
+  // Remove leading time/date elements (BBC, CNN, etc.)
+  // e.g. <time ...>2 hours ago</time>, <span class="timestamp">...</span>
+  cleaned = cleaned.replace(
+    /^(\s*<(time|span|div|p)[^>]*>[\s\S]{0,80}<\/(time|span|div|p)>\s*){1,5}/i,
+    "",
+  );
+
+  // Remove common metadata patterns at the start of content
+  // Bylines like "By Author Name", role labels like "Business reporter"
+  const metaPatterns = [
+    /^\s*<p[^>]*>\s*\d+\s*(hours?|minutes?|days?|seconds?)\s*ago\s*<\/p>/i,
+    /^\s*<p[^>]*>\s*By\s+[^<]{2,60}<\/p>/i,
+    /^\s*<p[^>]*>\s*[A-Z][a-z]+\s+(reporter|correspondent|editor|writer|journalist|analyst)\s*<\/p>/i,
+    /^\s*<p[^>]*>\s*[A-Z][a-z]+\s+[A-Z][a-z]+\s*[A-Z]?[a-z]*(reporter|correspondent|editor|writer|journalist|analyst)\s*<\/p>/i,
+    /^\s*<(div|span|p)[^>]*>\s*<\/\1>\s*/i,
+    /^\s*<figure[^>]*>[\s\S]*?<\/figure>\s*/i,
+  ];
+
+  // Apply patterns repeatedly to strip multiple leading junk elements
+  let prevLen = 0;
+  while (cleaned.length !== prevLen) {
+    prevLen = cleaned.length;
+    for (const pat of metaPatterns) {
+      cleaned = cleaned.replace(pat, "");
+    }
+    // Also strip empty tags and whitespace-only tags at the start
+    cleaned = cleaned.replace(
+      /^\s*<(div|span|p|h[1-6])[^>]*>\s*<\/\1>\s*/i,
+      "",
+    );
+  }
+
+  // Remove orphan text fragments at the very start that look like metadata
+  // e.g. bare "2 hours ago" or "Natalie ShermanBusiness reporter" not in tags
+  cleaned = cleaned.replace(
+    /^\s*\d+\s*(hours?|minutes?|days?|seconds?)\s*ago\s*/i,
+    "",
+  );
+  cleaned = cleaned.replace(
+    /^\s*[A-Z][a-z]+\s+[A-Z][a-z]+\s*(reporter|correspondent|editor|writer|journalist|analyst)\s*/i,
+    "",
+  );
+
+  return cleaned.trim();
+}
+
+const enrichedHtml = hasFullContent
+  ? injectImages(cleanContentHtml(article.contentHtml!), bodyImages)
+  : null;
+
+const BIAS_LABELS: Record<string, string> = {
+  left: "Left",
+  "center-left": "Center-Left",
+  center: "Center",
+  "center-right": "Center-Right",
+  right: "Right",
+};
+const BIAS_COLORS: Record<string, string> = {
+  left: "bg-blue-700 text-white",
+  "center-left": "bg-blue-400 text-white",
+  center: "bg-gray-500 text-white",
+  "center-right": "bg-red-400 text-white",
+  right: "bg-red-700 text-white",
+};
+const biasColor = article.sourceBias
+  ? (BIAS_COLORS[article.sourceBias] ?? "bg-gray-400 text-white")
+  : "";
+const biasLabel = article.sourceBias
+  ? (BIAS_LABELS[article.sourceBias] ?? article.sourceBias)
+  : "";
+---
+
+<Layout title={`${article.title} — The Daily Paper`}>
+  <div class="min-h-screen bg-[#f5f0e8] text-black">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <Masthead edition={edition} client:load />
+
+      <!-- Full-bleed hero image -->
+      {
+        article.imageUrl && (
+          <div
+            class="mt-6 -mx-4 md:mx-0 md:rounded overflow-hidden bg-[#e0dbd2]"
+            style="max-height:520px;"
+          >
+            <img
+              src={article.imageUrl}
+              alt={article.title}
+              class="w-full object-cover block"
+              style="max-height:520px;"
+            />
+          </div>
+        )
+      }
+
+      <main class="mt-6 max-w-[720px] mx-auto">
+        <!-- Category + Source bar -->
+        <div class="flex items-center gap-3 mb-5">
+          {
+            article.category && (
+              <a
+                href={`/${article.category}`}
+                class="text-[11px] font-black uppercase tracking-[0.2em] text-red-700 hover:underline"
+                style="font-family: system-ui, -apple-system, sans-serif;"
+              >
+                {article.category}
+              </a>
+            )
+          }
+          {
+            article.sourceBias && (
+              <span
+                class={`text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase ${biasColor}`}
+              >
+                {biasLabel}
+              </span>
+            )
+          }
+        </div>
+
+        <!-- Headline -->
+        <h1
+          class="font-black leading-[1.08] tracking-tight mb-5"
+          style="font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2.2rem, 5.5vw, 3.4rem); letter-spacing: -0.02em;"
+        >
+          {article.title}
+        </h1>
+
+        <!-- Lede / deck -->
+        {
+          article.description && (
+            <p
+              class="text-[1.2rem] leading-relaxed text-gray-500 mb-6"
+              style="font-family: 'Lora', Georgia, serif;"
+            >
+              {article.description}
+            </p>
+          )
+        }
+
+        <!-- Byline bar -->
+        <div
+          class="border-y border-gray-400 py-3 mb-10 flex items-center gap-3 flex-wrap text-sm"
+          style="font-family: 'Lora', Georgia, serif;"
+        >
+          {
+            article.author && (
+              <span class="font-bold text-black">By {article.author}</span>
+            )
+          }
+          {
+            article.sourceName && (
+              <span class="text-gray-500">{article.sourceName}</span>
+            )
+          }
+          <span class="text-gray-400 text-xs ml-auto"
+            >{formatDate(article.publishedAt)}</span
+          >
+        </div>
+
+        <!-- Article body -->
+        {
+          hasFullContent ? (
+            <div class="article-body" set:html={enrichedHtml} />
+          ) : (
+            <div class="text-center py-20 my-8">
+              <div class="w-16 h-px bg-black mx-auto mb-8" />
+              <p class="font-serif italic text-gray-500 text-lg mb-2">
+                Full article content not available
+              </p>
+              <p class="font-serif text-sm text-gray-400 mb-8">
+                This source may require a subscription or block automated
+                access.
+              </p>
+              <a
+                href={article.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block border-2 border-black px-8 py-3 font-bold uppercase tracking-[0.15em] text-sm hover:bg-black hover:text-[#f5f0e8] transition-colors"
+              >
+                Read at {article.sourceName ?? "source"} ↗
+              </a>
+            </div>
+          )
+        }
+
+        <!-- End mark + Vote section -->
+        <div class="text-center my-10">
+          <span
+            class="text-2xl text-gray-400"
+            style="font-family: Georgia, serif;">&#9670;</span
+          >
+        </div>
+
+        <div
+          id="vote-section"
+          class="border-y-2 border-black py-8 my-8 text-center"
+        >
+          <p
+            class="text-xs uppercase tracking-[0.2em] font-bold mb-1"
+            style="font-family: system-ui, sans-serif;"
+          >
+            Was this worth reading?
+          </p>
+          <p
+            class="text-sm text-gray-500 mb-6"
+            style="font-family: 'Lora', Georgia, serif;"
+          >
+            Your vote shapes what appears on your front page.
+          </p>
+          <div class="flex items-center justify-center gap-4">
+            <button
+              id="btn-up"
+              data-article-id={article.id}
+              data-value="1"
+              class="vote-btn flex items-center gap-2 px-6 py-3 border-2 border-black font-bold text-sm uppercase tracking-widest transition-all hover:bg-black hover:text-[#f5f0e8]"
+              style="font-family: system-ui, sans-serif;"
+            >
+              ▲ More like this
+            </button>
+            <button
+              id="btn-down"
+              data-article-id={article.id}
+              data-value="-1"
+              class="vote-btn flex items-center gap-2 px-6 py-3 border-2 border-gray-400 text-gray-500 font-bold text-sm uppercase tracking-widest transition-all hover:border-black hover:text-black"
+              style="font-family: system-ui, sans-serif;"
+            >
+              ▼ Less like this
+            </button>
+          </div>
+          <p
+            id="vote-thanks"
+            class="hidden mt-6 text-sm font-serif italic text-gray-500"
+          >
+            Thanks — your taste profile has been updated.
+          </p>
+        </div>
+
+        <!-- Source attribution -->
+        <div class="border-t border-gray-300 pt-6 mb-4">
+          <div class="flex items-center gap-3 text-sm font-serif text-gray-500">
+            {
+              article.sourceName && (
+                <span>
+                  Originally reported by{" "}
+                  <strong class="text-black">{article.sourceName}</strong>
+                </span>
+              )
+            }
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ml-auto text-xs text-gray-400 hover:text-black hover:underline"
+            >
+              View original ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Footer nav -->
+        <footer class="border-t-2 border-black pt-5 pb-10">
+          <div class="flex items-center justify-between">
+            <a
+              href="/"
+              class="text-xs font-bold uppercase tracking-[0.15em] hover:underline"
+              style="font-family: system-ui, sans-serif;"
+            >
+              ← Front Page
+            </a>
+            {
+              article.category && (
+                <a
+                  href={`/${article.category}`}
+                  class="text-xs font-bold uppercase tracking-[0.15em] hover:underline"
+                  style="font-family: system-ui, sans-serif;"
+                >
+                  More {article.category} →
+                </a>
+              )
+            }
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const btnUp = document.getElementById("btn-up") as HTMLButtonElement | null;
+  const btnDown = document.getElementById(
+    "btn-down",
+  ) as HTMLButtonElement | null;
+  const thanks = document.getElementById("vote-thanks");
+
+  async function castVote(btn: HTMLButtonElement) {
+    const articleId = btn.dataset.articleId!;
+    const value = parseInt(btn.dataset.value!, 10) as 1 | -1;
+
+    // Optimistic UI
+    const isUp = value === 1;
+    if (btnUp && btnDown) {
+      btnUp.disabled = true;
+      btnDown.disabled = true;
+      if (isUp) {
+        btnUp.className = btnUp.className.replace(
+          "border-black",
+          "border-black bg-black text-[#f5f0e8]",
+        );
+        btnDown.style.opacity = "0.35";
+      } else {
+        btnDown.className = btnDown.className.replace(
+          "border-gray-400 text-gray-500",
+          "border-black bg-black text-[#f5f0e8]",
+        );
+        btnUp.style.opacity = "0.35";
+      }
+    }
+    if (thanks) thanks.classList.remove("hidden");
+
+    try {
+      await fetch("/api/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articleId, value }),
+      });
+    } catch {
+      // Vote failed silently — UI already updated
+    }
+  }
+
+  btnUp?.addEventListener("click", () => castVote(btnUp));
+  btnDown?.addEventListener("click", () => castVote(btnDown));
+</script>
